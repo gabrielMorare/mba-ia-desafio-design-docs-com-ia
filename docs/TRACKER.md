@@ -44,7 +44,7 @@ Itens marcados como hipótese ou proposta nos documentos mantêm a marca no resu
 | PRD-NFR-10 | docs/PRD.md | Requisito não funcional | Entrega at-least-once, com identificador único por evento para deduplicação no cliente | TRANSCRICAO | [09:24] Diego; [09:25] Diego |
 | PRD-NFR-11 | docs/PRD.md | Requisito não funcional | Evento registrado de forma atômica com a mudança de status | TRANSCRICAO | [09:40] Bruno |
 | PRD-NFR-12 | docs/PRD.md | Requisito não funcional | O worker roda separado da API, para que o reinício da API não o derrube | TRANSCRICAO | [09:11] Diego |
-| PRD-NFR-13 | docs/PRD.md | Requisito não funcional | Um único worker; a ordem de entrega vale só por pedido e é registrada como limitação conhecida | TRANSCRICAO | [09:12] Diego; [09:13] Larissa |
+| PRD-NFR-13 | docs/PRD.md | Requisito não funcional | Um único worker; a ordem de entrega vale só por pedido, com um único worker e sem falhas (retentativa pode inverter, análise do redator), e é registrada como limitação conhecida | TRANSCRICAO | [09:12] Diego; [09:13] Larissa |
 | PRD-NFR-14 | docs/PRD.md | Requisito não funcional | Payload de até 64 KB | TRANSCRICAO | [09:24] Larissa |
 | PRD-NFR-15 | docs/PRD.md | Requisito não funcional | Reuso dos padrões do projeto: módulo por domínio, classe de erro comum, Pino, middleware de erro, validação Zod e UUID… | TRANSCRICAO | [09:30] Larissa; [09:29] Bruno; [09:51] Larissa |
 | PRD-NFR-16 | docs/PRD.md | Requisito não funcional | Nenhuma infraestrutura nova, como fila externa | TRANSCRICAO | [09:07] Larissa; [09:07] Diego |
@@ -102,7 +102,7 @@ Itens marcados como hipótese ou proposta nos documentos mantêm a marca no resu
 | RFC-RISK-01 | docs/RFC.md | Risco | Ordem de entrega limitada | TRANSCRICAO | [09:13] Larissa; [09:14] Marcos |
 | RFC-RISK-02 | docs/RFC.md | Risco | Eventos duplicados no cliente | TRANSCRICAO | [09:25] Sofia; [09:26] Marcos |
 | RFC-RISK-03 | docs/RFC.md | Risco | Vazamento de secret | TRANSCRICAO | [09:22] Diego; [09:46] Sofia |
-| RFC-RISK-04 | docs/RFC.md | Risco | Prazo apertado | TRANSCRICAO | [09:46] Larissa; [09:49] Sofia |
+| RFC-RISK-04 | docs/RFC.md | Risco | Prazo apertado | TRANSCRICAO | [09:45] Marcos; [09:46] Larissa; [09:46] Sofia; [09:49] Sofia |
 | RFC-RISK-05 | docs/RFC.md | Risco | Carga no banco principal | TRANSCRICAO | [09:07] Bruno; [09:08] Diego |
 | FDD-FLX-01 | docs/FDD.md | Fluxo | Publicação do evento na outbox dentro da transação | TRANSCRICAO | [09:06] Diego; [09:40] Bruno; [09:41] Bruno; [09:41] Diego; [09:52] Larissa |
 | FDD-FLX-02 | docs/FDD.md | Fluxo | Processamento pelo worker | TRANSCRICAO | [09:08] Diego; [09:09] Diego; [09:11] Larissa; [09:11] Diego; [09:42] Diego; [09:44] Diego |
@@ -139,7 +139,7 @@ Itens marcados como hipótese ou proposta nos documentos mantêm a marca no resu
 | FDD-OBS-05 | docs/FDD.md | Observabilidade | A secret, a secret anterior e o valor de X-Signature nunca são logados: os campos secret e previousSecret entram nos… | TRANSCRICAO | [09:22] Diego |
 | FDD-OBS-06 | docs/FDD.md | Observabilidade | O eventId correlaciona a linha de log da API (webhook_outbox_enqueued, que carrega o requestId) com as linhas do… | CODIGO | src/middlewares/request-logger.middleware.ts |
 | FDD-OBS-07 | docs/FDD.md | Observabilidade | Hipótese: sem OpenTelemetry no projeto, o rastreamento é por correlação de logs: requestId na API e eventId entre API e… | CODIGO | package.json |
-| FDD-OBS-08 | docs/FDD.md | Observabilidade | Hipótese: alertas operacionais, sem ferramenta definida, sobre a idade da linha pendente mais antiga acima de 10 s por… | TRANSCRICAO | [09:40] Larissa |
+| FDD-OBS-08 | docs/FDD.md | Observabilidade | Proposta: alertas operacionais, sem ferramenta definida, sobre a idade da linha pendente mais antiga acima de 10 s, entradas novas na dead letter e linhas presas em processando | TRANSCRICAO | [09:02] Marcos; [09:18] Diego; [09:11] Diego |
 | FDD-INT-01 | docs/FDD.md | Integração com o sistema existente | Reuso/alteração de src/modules/orders/order.service.ts: Único ponto crítico de alteração: o changeStatus (transação das… | CODIGO | src/modules/orders/order.service.ts |
 | FDD-INT-02 | docs/FDD.md | Integração com o sistema existente | Reuso/alteração de src/modules/orders/order.status.ts: Reutilizado sem alteração: canTransition já garante que só… | CODIGO | src/modules/orders/order.status.ts |
 | FDD-INT-03 | docs/FDD.md | Integração com o sistema existente | Reuso/alteração de src/shared/errors/http-errors.ts: Reutilizado: BadRequestError, UnprocessableEntityError e… | CODIGO | src/shared/errors/http-errors.ts |

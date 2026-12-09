@@ -12,7 +12,7 @@ O ponto central é não inventar nada. Cada requisito, decisão e restrição pr
 
 - **Claude Code**: ambiente principal, no planejamento e na escrita de todos os documentos.
 - **Skills da esteira de desenvolvimento** (`/esteira-init`, `/esteira-planejar`, `/esteira-executar`): a esteira planeja (spec, plan e contrato) e depois executa o plano em waves.
-- **Agentes da esteira**: `esteira-dev` implementou cada wave; `esteira-avaliador` e `esteira-revisor` são os agentes de avaliação e revisão do ciclo (a avaliação e a primeira revisão já rodaram sobre este pacote; ver "Iterações e ajustes").
+- **Agentes da esteira**: `esteira-dev` implementou cada wave; `esteira-avaliador` e `esteira-revisor` são os agentes de avaliação e revisão do ciclo (três avaliações e duas revisões rodaram sobre este pacote antes da entrega; ver "Iterações e ajustes").
 - **Skills de apoio**: `skill-refinamento-negocio` e `foursys-plan-node` no planejamento, `skill-mermaid-generator` nos diagramas, `skill-verificacao-pre-conclusao` no fechamento de cada wave.
 - **Claude in Chrome**: leitura das páginas do Notion do curso, que o web-fetch comum não conseguiu renderizar.
 - **Plugins do curso** (marketplace `devfullcycle/claude-mkt-place`): fonte do formato de ADR (`adrs-management`) e do material de PRD e FDD.
@@ -23,7 +23,8 @@ O ponto central é não inventar nada. Cada requisito, decisão e restrição pr
 2. **Verificador primeiro (TDD documental)**: antes de qualquer documento, a wave 1 escreveu `scripts/check-design-docs.mjs` com fixtures de casos bons e ruins. Todo documento depois dele nasceu com o critério "o verificador sai 0".
 3. **Documentos na ordem do enunciado**, uma wave por entrega, cada uma com um agente `esteira-dev` e um commit: wave 2 ADRs, wave 3 RFC, wave 4 FDD, wave 5 PRD, wave 6 TRACKER, wave 7 este README e a revisão cruzada. A wave 3 foi continuada pelo mesmo agente da wave 2, para reaproveitar o contexto dos ADRs; as demais usaram um agente novo.
 4. **Revisão cruzada** do pacote contra o checklist do enunciado, com correção pontual da redação onde dois documentos divergiam.
-5. **Ciclo de avaliação e revisão** pelos agentes `esteira-avaliador` e `esteira-revisor`: avaliação, revisão, correção dos achados e nova rodada de revisão e de avaliação final. As duas avaliações e as duas revisões já rodaram, e a primeira correção foi aplicada; a entrega só é aprovada com a última avaliação limpa sobre o mesmo código avaliado (ver "Iterações e ajustes").
+5. **Ciclo de avaliação e revisão** pelos agentes `esteira-avaliador` e `esteira-revisor`: avaliação, revisão, correção dos achados e nova rodada de revisão e de avaliação final. Rodaram três avaliações, duas revisões e duas correções; a terceira avaliação, sobre o último commit da entrega, foi limpa, e só então a entrega foi aprovada (ver "Iterações e ajustes").
+6. **Correções pós-entrega**: depois da entrega, uma revisão independente contra os critérios do enunciado apontou ressalvas, corrigidas fora da esteira e conferidas pelo verificador completo.
 
 Docker ficou parado durante todo o trabalho, então `npm test` não faz parte das verificações; a integridade do código é provada por `git diff` contra `main` (sem mudanças em `src/`, `prisma/`, `tests/`).
 
@@ -209,15 +210,21 @@ Primeiro ciclo, com resultados reais:
 
 - **Avaliação (escopo completo)**: veredito limpo. Os 32 itens do contrato ficaram ✅, as 4 verificações do projeto passaram e o smoke `GET /health` devolveu 200 sem banco.
 - **Revisão**: veredito bloqueante, com 2 bloqueantes neste próprio README. O primeiro era a afirmação de que avaliador e revisor "ainda não rodaram", já falsa quando a revisão leu o texto. O segundo era o prompt da wave 7 citado como verbatim com uma linha de "Formato de retorno" resumida dentro do bloco cercado. A revisão trouxe ainda 5 achados de simplificação (cache de leitura no verificador, reuso da função `sequencial`, uma variável redundante, `Math.floor` calculado uma vez e a lista "Excluído" do FDD trocada por remissão ao Fora de escopo do PRD) e 12 de backlog.
-- **Correção (ciclo 1 de 3)**: os dois bloqueantes e as cinco simplificações foram aplicados numa passada só, mas uma das simplificações do verificador entrou pela metade e um teste redundante ficou (ver a revisão seguinte). As passagens desatualizadas deste README foram trocadas pelos ciclos reais, e o texto literal do "Formato de retorno" da wave 7 entrou no bloco cercado. O verificador completo imprimiu as mesmas linhas PASS/FAIL/SKIP antes e depois das simplificações do script.
+- **Correção (ciclo 1 de 3, commit `8b01b10`)**: os dois bloqueantes e as cinco simplificações foram aplicados numa passada só, mas uma das simplificações do verificador entrou pela metade e um teste redundante ficou (ver a revisão seguinte). As passagens desatualizadas deste README foram trocadas pelos ciclos reais, e o texto literal do "Formato de retorno" da wave 7 entrou no bloco cercado. O verificador completo imprimiu as mesmas linhas PASS/FAIL/SKIP antes e depois das simplificações do script.
 
 Segundo ciclo, com resultados reais:
 
 - **Revisão (seguinte)**: veredito ok. Os dois bloqueantes deste README estavam corrigidos. Trouxe 3 achados de backlog; um deles apontava que uma das cinco simplificações do verificador entrou pela metade e que um teste redundante ficou.
-- **Avaliação (final, escopo completo)**: veredito limpo. Os 34 itens do contrato ficaram ✅, as 4 verificações passaram e o smoke `GET /health` devolveu 200 sem banco.
-- **Correção (ciclo 2 de 3)**: na pausa de aprovação da entrega, o autor decidiu corrigir antes de entregar três achados de backlog: um motivo de descarte atribuído à reunião sem que ela o tivesse dito, o status do replay no FDD fora do enum proposto e esta própria passagem desatualizada do README.
+- **Avaliação (escopo completo)**: veredito limpo. Os 34 itens do contrato ficaram ✅, as 4 verificações passaram e o smoke `GET /health` devolveu 200 sem banco.
+- **Correção (ciclo 2 de 3, commit `0b11fe3`)**: na pausa de aprovação da entrega, o autor decidiu corrigir antes de entregar três achados de backlog: um motivo de descarte atribuído à reunião sem que ela o tivesse dito, o status do replay no FDD fora do enum proposto e esta própria passagem desatualizada do README.
+
+Terceiro ciclo, com resultado real:
+
+- **Avaliação (final, escopo completo)**: veredito limpo sobre `0b11fe3`, com os 34 itens do contrato ✅. A entrega foi aprovada e publicada.
 
 Regra do fluxo: a entrega só é aprovada com a última avaliação limpa sobre o mesmo código avaliado.
+
+Depois da entrega: uma revisão independente contra os critérios do enunciado deu o veredito "cumpre com ressalvas" e motivou correções pós-entrega nos documentos (fontes atribuídas a falas que não as sustentavam, a ordem por pedido sem a ressalva das retentativas, probabilidades de risco divergentes entre PRD e FDD e esta narrativa dos ciclos). Essas correções foram feitas fora da esteira, sem novo ciclo de avaliação, e conferidas pelo verificador completo.
 
 ## Como navegar a entrega
 

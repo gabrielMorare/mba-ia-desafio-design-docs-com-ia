@@ -10,7 +10,7 @@ Com retentativas (ADR-003) e um worker que pode falhar entre o envio e o registr
 
 A garantia mais forte, de entrega exatamente uma vez, exigiria coordenação entre os dois lados da comunicação ([09:25] Diego).
 
-Os clientes que pediram a funcionalidade só querem saber se cada pedido deles mudou, e não pediram garantias além disso ([09:14] Marcos). Isso reduz a pressão por uma garantia mais forte do que a que o mercado pratica.
+Os clientes não pediram ordenação global, só saber se cada pedido deles mudou ([09:14] Marcos).
 
 ## Fatores de decisão
 
@@ -18,7 +18,7 @@ Os clientes que pediram a funcionalidade só querem saber se cada pedido deles m
 - Alinhamento com o padrão de mercado, seguido por Stripe e GitHub ([09:25] Diego).
 - Capacidade do cliente de reconhecer repetições com um identificador único por evento ([09:25] Bruno; [09:25] Diego).
 - Clareza da documentação voltada ao cliente ([09:26] Marcos).
-- Custo baixo de evolução: a garantia pode ser reavaliada depois sem refazer o desenho de entrega.
+- Custo baixo de evolução: a garantia pode ser reavaliada depois sem refazer o desenho de entrega (análise do redator).
 
 ## Alternativas Consideradas
 

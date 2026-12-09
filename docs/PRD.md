@@ -25,11 +25,11 @@ A motivação de negócio é retenção. A Atlas ameaça migrar para um concorre
 - **Administrador da plataforma:** reprocessa notificações que esgotaram as retentativas ([09:35] Diego; [09:36] Sofia).
 - **Produto e documentação:** Marcos documenta a integração e o aviso sobre eventos repetidos no portal do desenvolvedor ([09:26] Marcos; [09:40] Marcos).
 
-Cenários principais:
+Cenários principais (ilustrativos; a reunião não liga cada cenário a um cliente específico):
 
-1. A Atlas cadastra um endpoint e escolhe só os status SHIPPED e DELIVERED. Quando um pedido dela muda para um desses status, recebe a notificação em menos de 10 segundos ([09:33] Marcos; [09:02] Marcos).
-2. O sistema da MaxDistribuição fica fora do ar por uma manutenção de duas horas. As retentativas cobrem a janela e a notificação é entregue quando ele volta ([09:16] Diego; [09:17] Diego).
-3. A Nova Cargo suspeita que uma secret vazou. Ela pede uma nova pela API e migra seus sistemas dentro de 24 horas, com a antiga ainda válida ([09:21] Sofia).
+1. Um cliente cadastra um endpoint e escolhe só os status SHIPPED e DELIVERED. Quando um pedido dela muda para um desses status, recebe a notificação em menos de 10 segundos ([09:33] Marcos; [09:02] Marcos).
+2. O sistema de um cliente fica fora do ar por uma manutenção de duas horas. As retentativas cobrem a janela e a notificação é entregue quando ele volta ([09:16] Diego; [09:17] Diego).
+3. Um cliente suspeita que uma secret vazou. Ele pede uma nova pela API e migra seus sistemas dentro de 24 horas, com a antiga ainda válida ([09:21] Sofia).
 
 ### Objetivos e métricas de sucesso
 
@@ -199,7 +199,7 @@ Fonte: [09:23] Sofia; [09:24] Diego; [09:24] Larissa
 
 #### Escalabilidade e limitações conhecidas
 
-- **PRD-NFR-13** Um único worker; a ordem de entrega vale só por pedido e é registrada como limitação conhecida ([09:12] Diego; [09:13] Larissa).
+- **PRD-NFR-13** Um único worker; a ordem de entrega vale só por pedido, com um único worker e sem falhas, e é registrada como limitação conhecida ([09:12] Diego; [09:13] Larissa). Uma retentativa pode inverter a ordem de dois eventos do mesmo pedido (análise do redator; ver FDD-RISK-03 no FDD).
 - **PRD-NFR-14** Payload de até 64 KB ([09:24] Larissa).
 
 #### Manutenibilidade e consistência
@@ -295,7 +295,7 @@ Os clientes precisam expor um endpoint https, verificar a assinatura e deduplica
 
 #### PRD-RISK-02 Cliente recebe o mesmo evento mais de uma vez
 
-- **Probabilidade:** Média. A garantia é at-least-once, então a repetição é esperada em falhas ([09:24] Diego).
+- **Probabilidade:** Alta, como em FDD-RISK-02. A garantia é at-least-once, então a repetição é esperada em falhas ([09:24] Diego). Detalhe técnico em FDD-RISK-02 do FDD.
 - **Impacto:** Médio. Um cliente que não deduplica pode processar o mesmo pedido duas vezes ([09:25] Sofia).
 - **Mitigação:**
   - Cada evento traz um identificador único em `X-Event-Id` ([09:25] Diego).
@@ -314,7 +314,7 @@ Os clientes precisam expor um endpoint https, verificar a assinatura e deduplica
 
 #### PRD-RISK-04 Ordem de entrega limitada
 
-- **Probabilidade:** Média. Mudanças rápidas de status do mesmo pedido, combinadas com retentativas, podem chegar fora de ordem ([09:12] Diego).
+- **Probabilidade:** Baixa (estimativa do redator, como em FDD-RISK-03). Uma retentativa pode fazer um evento posterior do mesmo pedido chegar antes do anterior que falhou (análise do redator); a reunião só garantiu a ordem por pedido com um único worker ([09:12] Diego). Detalhe técnico em FDD-RISK-03 do FDD.
 - **Impacto:** Baixo. Os clientes nunca pediram ordem global, só saber se cada pedido mudou ([09:14] Marcos).
 - **Mitigação:**
   - A limitação é documentada como conhecida ([09:13] Larissa).
@@ -323,7 +323,7 @@ Os clientes precisam expor um endpoint https, verificar a assinatura e deduplica
 
 #### PRD-RISK-05 Carga no banco principal
 
-- **Probabilidade:** Baixa. O volume previsto é pequeno e a leitura é em lotes pequenos com índices ([09:08] Diego).
+- **Probabilidade:** Baixa a média (estimativa do redator, como em FDD-RISK-05). A leitura é em lotes pequenos e a tabela tem índices ([09:08] Diego). Detalhe técnico em FDD-RISK-05 do FDD.
 - **Impacto:** Médio. A tabela de eventos fica no mesmo banco dos pedidos ([09:07] Diego).
 - **Mitigação:**
   - Índices por estado e por data de criação ([09:08] Diego).

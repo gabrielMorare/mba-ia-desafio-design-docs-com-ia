@@ -8,7 +8,7 @@ Aceito em 2026-12-09. Decidido na reunião técnica em [09:10] Larissa ("Worker 
 
 Com os eventos gravados na outbox (ADR-001), é preciso um componente que leia os eventos pendentes e faça as chamadas HTTP aos clientes. O requisito de negócio é que a notificação chegue em menos de 10 segundos, que para os clientes já é "tempo real" ([09:02] Marcos).
 
-O MySQL não oferece mecanismo nativo de notificação a processos externos, ao contrário do que existe em outros bancos ([09:09] Diego). O projeto já tem um ponto de entrada HTTP próprio, com encerramento ordenado, que serve de molde para um segundo ponto de entrada ([09:11] Larissa).
+O MySQL não oferece mecanismo nativo de notificação a processos externos, ao contrário do que existe em outros bancos ([09:09] Diego). O projeto já tem um ponto de entrada HTTP próprio, `src/server.ts`, com encerramento ordenado (tratamento de SIGINT e SIGTERM no código), que serve de molde para um segundo ponto de entrada ([09:11] Larissa).
 
 ## Fatores de decisão
 
@@ -41,7 +41,7 @@ O envio é feito por um worker em processo separado da API, com seu próprio pon
 
 O worker faz polling a cada 2 segundos: busca os eventos pendentes mais antigos em lotes pequenos, processa e marca o resultado ([09:09] Diego; [09:08] Diego). A latência adicionada é de no máximo cerca de 2 segundos no pior caso, aceita explicitamente por Larissa e Marcos ([09:10] Larissa; [09:10] Marcos).
 
-Roda um único worker. Ele processa na ordem de criação dos eventos, o que dá ordenação implícita por pedido. Não há garantia de ordenação global, e a garantia por pedido vale apenas enquanto houver um único worker, limitação registrada como conhecida ([09:12] Diego; [09:13] Larissa).
+Roda um único worker. Ele processa na ordem de criação dos eventos, o que dá ordenação implícita por pedido. Não há garantia de ordenação global, e a garantia por pedido vale apenas enquanto houver um único worker, limitação registrada como conhecida ([09:12] Diego; [09:13] Larissa). Mesmo com um único worker, a ordem por pedido só vale sem falhas: uma retentativa pode fazer um evento posterior do mesmo pedido chegar antes do anterior que falhou (análise do redator; ver FDD-RISK-03 no [FDD](../FDD.md)).
 
 ## Consequências
 

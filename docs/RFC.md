@@ -150,13 +150,13 @@ Fonte: [09:37] Sofia; [09:37] Larissa
 
 ### RFC-RISK-01 Ordem de entrega limitada
 
-A garantia vale só por pedido e só com um worker. Mitigação: registrar como limitação conhecida e documentar para os clientes, que nunca pediram ordenação global.
+A garantia vale só por pedido, só com um worker e sem falhas, porque uma retentativa pode inverter a ordem (análise do redator). Mitigação: registrar como limitação conhecida e documentar para os clientes, que nunca pediram ordenação global. Probabilidade e detalhe técnico em FDD-RISK-03 do FDD.
 
 Fonte: [09:13] Larissa; [09:14] Marcos
 
 ### RFC-RISK-02 Eventos duplicados no cliente
 
-Integrações que ignorarem o identificador processarão o mesmo evento duas vezes. Mitigação: destacar a deduplicação na documentação do portal do desenvolvedor.
+Integrações que ignorarem o identificador processarão o mesmo evento duas vezes. Mitigação: destacar a deduplicação na documentação do portal do desenvolvedor. Probabilidade e detalhe técnico em FDD-RISK-02 do FDD.
 
 Fonte: [09:25] Sofia; [09:26] Marcos
 
@@ -170,11 +170,11 @@ Fonte: [09:22] Diego; [09:46] Sofia
 
 A estimativa é de três sprints para atender o prazo de fim de novembro, e a revisão de segurança exige pelo menos dois dias úteis antes do deploy. Mitigação: reservar a revisão no fim do cronograma e agendá-la desde já.
 
-Fonte: [09:46] Larissa; [09:49] Sofia
+Fonte: [09:45] Marcos; [09:46] Larissa; [09:46] Sofia; [09:49] Sofia
 
 ### RFC-RISK-05 Carga no banco principal
 
-A outbox cresce e o worker consulta o banco continuamente. Mitigação: índices por situação e data de criação, leitura em lotes pequenos e arquivamento de entregues posterior, fora desta fase.
+A outbox cresce e o worker consulta o banco continuamente. Mitigação: índices por situação e data de criação, leitura em lotes pequenos e arquivamento de entregues posterior, fora desta fase. Probabilidade e detalhe técnico em FDD-RISK-05 do FDD.
 
 Fonte: [09:07] Bruno; [09:08] Diego
 
