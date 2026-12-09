@@ -108,7 +108,7 @@ Fonte: [09:33] Marcos; [09:34] Bruno; [09:34] Diego
 
 - **Fluxo principal:** cada webhook declara a lista de status que quer ouvir, por exemplo apenas SHIPPED e DELIVERED. Só mudanças para esses status geram evento ([09:33] Marcos).
 - **Fluxos alternativos e exceções:** o filtro é aplicado na hora de registrar o evento, e não no envio, para economizar linhas ([09:34] Bruno; [09:34] Diego). Se houver vários webhooks do mesmo cliente, o evento só é gerado para o que assina aquele status.
-- **Erros previstos:** lista de status vazia ou com status inexistente é recusada como erro de validação.
+- **Erros previstos:** Proposta (derivada de [09:33] Marcos): lista de status vazia ou com status inexistente é recusada como erro de validação.
 - **Prioridade:** Alta.
 
 #### PRD-FR-06 Entregar a notificação assinada
@@ -134,7 +134,7 @@ Fonte: [09:43] Diego; [09:44] Bruno; [09:52] Larissa
 Fonte: [09:15] Diego; [09:17] Larissa; [09:18] Diego
 
 - **Fluxo principal:** quando a entrega falha, a plataforma tenta de novo com intervalos crescentes de 1 minuto, 5 minutos, 30 minutos, 2 horas e 12 horas, o que cobre cerca de 15 horas ([09:17] Diego; [09:17] Larissa). Interpretação adotada: o envio inicial mais 5 retentativas, mantida como questão em aberto no RFC.
-- **Fluxos alternativos e exceções:** esgotadas as retentativas, o evento sai da fila principal e vai para uma tabela separada de falhas definitivas, com o conteúdo, o motivo e o instante ([09:18] Diego). A tentativa ilimitada foi descartada porque deixaria evento pendurado para sempre ([09:15] Diego).
+- **Fluxos alternativos e exceções:** esgotadas as retentativas, o evento deixa de ser lido pelo worker; uma cópia vai para a tabela de falhas definitivas, com o conteúdo, o motivo e o instante ([09:18] Diego). A tentativa ilimitada foi descartada porque deixaria evento pendurado para sempre ([09:15] Diego).
 - **Erros previstos:** falha definitiva fica registrada para reprocessamento, sem aviso automático ao cliente nesta fase.
 - **Prioridade:** Alta.
 
@@ -348,6 +348,6 @@ Os clientes precisam expor um endpoint https, verificar a assinatura e deduplica
 
 ### Estratégia de testes e validação
 
-A validação deste pacote é documental: o verificador `scripts/check-design-docs.mjs` confere seções, IDs, fontes `[hh:mm] Nome` reais, caminhos de código e valores técnicos, e cada fonte foi lida contra a transcrição. Como a feature ainda não foi implementada, os critérios de aceitação acima são a base para os testes futuros.
+Como a feature ainda não foi implementada, os critérios de aceitação acima são a base para os testes futuros.
 
 Proposta (derivada de [09:46] Larissa): na implementação, cobrir cada critério com testes de ponta a ponta, como a reunião previu ao estimar a integração no fluxo de pedidos, seguindo o padrão de testes já usado no projeto (`tests/setup.ts`). A homologação inclui a revisão de segurança de pelo menos 2 dias úteis ([09:46] Sofia) e a sessão de revisão do documento de design com Bruno e Diego antes do início do código ([09:50] Larissa).

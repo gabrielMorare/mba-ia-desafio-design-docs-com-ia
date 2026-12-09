@@ -36,7 +36,7 @@ A solução técnica é o padrão outbox no MySQL existente: o evento é gravado
 
 **Excluído**
 
-- Os itens fora de escopo estão em `docs/PRD.md` (PRD-OOS-01 a PRD-OOS-08).
+- Os itens fora de escopo estão em `docs/PRD.md` (PRD-OOS-01 a PRD-OOS-08); os três principais são o aviso por e-mail, o dashboard visual e o rate limiting de envio (PRD-OOS-01 a PRD-OOS-03).
 - Evento de criação de pedido: a reunião só tratou a mudança de status; o `create` de `src/modules/orders/order.service.ts` não publica evento.
 
 ### 4. Fluxos detalhados e diagramas
@@ -109,7 +109,7 @@ Proposta (derivada de [09:42] Diego; sem decisão na reunião): resposta com sta
 
 ```mermaid
 sequenceDiagram
-    participant W as Worker (src/worker.ts)
+    participant W as Worker (src/worker.ts, a criar)
     participant DB as MySQL
     participant E as Endpoint do cliente
 
@@ -328,14 +328,14 @@ A escolha entre `webhook.worker.ts` e `webhook.processor.ts` ficou aberta na reu
 
 Todas as rotas ficam sob `/api/v1`, prefixo montado em `src/routes/index.ts`. Erros seguem o formato `{ "error": { "code", "message", "details?" } }` do middleware de erro. Os identificadores e datas dos exemplos são fictícios e as secrets aparecem mascaradas. Os campos das APIs de gestão seguem o camelCase dos demais módulos, e o payload do webhook de saída usa os nomes definidos na reunião ([09:43] Diego).
 
-Proposta (derivada de [09:32] Larissa; pendente da RFC-OQ-02): o `customerId` vai no caminho, e não no body nem no JWT, nas rotas de criação e de listagem; as operações sobre um webhook específico usam o id do webhook. A matriz de erros está na seção 6.1. Além dos códigos `WEBHOOK_*`, valem os erros herdados `UNAUTHORIZED` (401), `FORBIDDEN` (403) e `VALIDATION_ERROR` (400), que o projeto já devolve.
+Proposta (derivada de [09:32] Larissa; pendente da RFC-OQ-02): o `customerId` vai no caminho, e não no body nem no JWT, nas rotas de criação e de listagem; as operações sobre um webhook específico usam o id do webhook. A matriz de erros está na seção 6.1. Além dos códigos `WEBHOOK_*`, valem os erros herdados `UNAUTHORIZED` (401), `FORBIDDEN` (403), `VALIDATION_ERROR` (400) e `NOT_FOUND` (404, de `NotFoundError('Customer')`, como em `src/modules/customers/customer.service.ts`), que o projeto já devolve.
 
 #### FDD-CONTRATO-01 POST /api/v1/customers/:customerId/webhooks
 
 Cadastra um webhook para o cliente. Fonte: [09:31] Marcos; [09:32] Larissa; [09:33] Bruno.
 
 - **Autenticação:** JWT Bearer (`authenticate`); qualquer role autenticada ([09:36] Marcos; [09:37] Sofia).
-- **Status:** 201 criado; 400 `VALIDATION_ERROR` ou `WEBHOOK_INVALID_URL` (URL que não é https, [09:23] Sofia); 401; 404 cliente inexistente.
+- **Status:** 201 criado; 400 `VALIDATION_ERROR` ou `WEBHOOK_INVALID_URL` (URL que não é https, [09:23] Sofia); 401; 404 `NOT_FOUND` (cliente inexistente).
 
 **Request**
 
@@ -367,7 +367,7 @@ A secret é gerada pelo servidor e devolvida só aqui ([09:31] Marcos). Os valor
 Lista os webhooks do cliente. Fonte: [09:33] Bruno.
 
 - **Autenticação:** JWT Bearer (`authenticate`); qualquer role autenticada ([09:37] Sofia).
-- **Status:** 200; 401; 404 cliente inexistente.
+- **Status:** 200; 401; 404 `NOT_FOUND` (cliente inexistente).
 
 Parâmetro de caminho: `customerId` (UUID). Sem corpo de request. Proposta (derivada de [09:33] Bruno): a lista não é paginada e omite webhooks removidos; Hipótese: o volume por cliente é pequeno. A secret nunca é devolvida.
 
@@ -393,7 +393,7 @@ Parâmetro de caminho: `customerId` (UUID). Sem corpo de request. Proposta (deri
 Edita URL, lista de status ou estado ativo. Fonte: [09:33] Bruno; [09:33] Marcos.
 
 - **Autenticação:** JWT Bearer (`authenticate`); qualquer role autenticada ([09:37] Sofia).
-- **Status:** 200; 400 `VALIDATION_ERROR` ou `WEBHOOK_INVALID_URL`; 401; 404 `WEBHOOK_NOT_FOUND`; 422 `WEBHOOK_SECRET_REQUIRED`.
+- **Status:** 200; 400 `VALIDATION_ERROR` ou `WEBHOOK_INVALID_URL`; 401; 404 `WEBHOOK_NOT_FOUND`.
 
 **Request**
 
@@ -444,7 +444,7 @@ Histórico das últimas 100 entregas do webhook. Fonte: [09:34] Marcos.
 - **Autenticação:** JWT Bearer (`authenticate`); qualquer role autenticada ([09:37] Sofia).
 - **Status:** 200; 401; 404 `WEBHOOK_NOT_FOUND`.
 
-Parâmetro de caminho: `id` (UUID do webhook). Sem corpo de request. O histórico traz sucesso ou falha, payload, resposta e tempo de resposta ([09:34] Marcos). Proposta (derivada de [09:34] Marcos; pendente da RFC-OQ-04): a rota é a literal da reunião mais o prefixo `/api/v1`, ordenada da entrega mais recente para a mais antiga, sem paginação. O payload vem da linha da outbox (snapshot).
+Parâmetro de caminho: `id` (UUID do webhook). Sem corpo de request. O histórico traz sucesso ou falha, payload, resposta e tempo de resposta ([09:34] Marcos). Proposta (derivada de [09:34] Marcos): a rota é a literal da reunião mais o prefixo `/api/v1`, ordenada da entrega mais recente para a mais antiga, sem paginação. O payload vem da linha da outbox (snapshot).
 
 **Response**
 
@@ -499,7 +499,7 @@ Proposta (derivada de [09:21] Sofia; pendente da RFC-OQ-03): a reunião definiu 
 
 Recoloca na outbox um evento da dead letter. Fonte: [09:18] Diego; [09:35] Diego; [09:36] Sofia; [09:36] Larissa.
 
-- **Autenticação:** JWT Bearer com `authenticate` e `requireRole('ADMIN')` ([09:36] Larissa); a rota é a literal da reunião mais o prefixo `/api/v1`, em um router admin novo montado em `src/routes/index.ts` (Proposta derivada de [09:35] Diego; pendente da RFC-OQ-05).
+- **Autenticação:** JWT Bearer com `authenticate` e `requireRole('ADMIN')` ([09:36] Larissa); a rota é a literal da reunião mais o prefixo `/api/v1`, em um router admin novo montado em `src/routes/index.ts` (Proposta derivada de [09:35] Diego).
 - **Status:** 202 aceito; 401; 403 `FORBIDDEN` (role OPERATOR); 404 `WEBHOOK_DEAD_LETTER_NOT_FOUND`.
 
 Parâmetro de caminho: `id` (UUID da entrada da dead letter). O replay gera log de auditoria com o id do usuário ([09:36] Sofia). Proposta (derivada de [09:36] Sofia): o body aceita um `reason` opcional, como o `reason` de `updateOrderStatusSchema` em `src/modules/orders/order.schemas.ts`, registrado no log de auditoria.
@@ -578,7 +578,7 @@ Os códigos de endpoints HTTP saem pelo `errorMiddleware` de `src/middlewares/er
 |---|---|---|---|---|---|
 | FDD-ERR-01 | `WEBHOOK_NOT_FOUND` | Webhook inexistente ou removido nas rotas por id (edição, remoção, deliveries, rotação) | 404 | `NotFoundError` | Resposta de erro; sem efeito no estado ([09:28] Bruno) |
 | FDD-ERR-02 | `WEBHOOK_INVALID_URL` | URL do cadastro ou da edição que não usa https | 400 | `BadRequestError` | Recusa na entrada; nada é gravado ([09:23] Sofia; [09:28] Bruno) |
-| FDD-ERR-03 | `WEBHOOK_SECRET_REQUIRED` | Tentativa de ativar ou usar um endpoint que não tem secret vigente | 422 | `UnprocessableEntityError` | Recusa; o cliente deve rotacionar a secret (Hipótese: condição não definida na reunião, que só cita o código em [09:28] Bruno) |
+| FDD-ERR-03 | `WEBHOOK_SECRET_REQUIRED` | Reservado (citado em [09:28] Bruno), sem gatilho nesta fase: a secret é sempre gerada pelo servidor | 422 | `UnprocessableEntityError` | Nenhum endpoint o emite nesta fase; Hipótese: se vier a ter gatilho, recusa com 422 |
 | FDD-ERR-04 | `WEBHOOK_DEAD_LETTER_NOT_FOUND` | Replay de entrada da dead letter inexistente | 404 | `NotFoundError` | Resposta de erro; sem log de replay (Proposta derivada de [09:35] Diego) |
 | FDD-ERR-05 | `WEBHOOK_DELIVERY_TIMEOUT` | O endpoint do cliente não respondeu em 10 s | interno do worker | interno do worker | Falha transitória: grava a entrega, agenda retry no backoff e, esgotado, envia à dead letter ([09:42] Diego) |
 | FDD-ERR-06 | `WEBHOOK_DELIVERY_FAILED` | Resposta fora de 2xx ou erro de rede ao chamar o endpoint | interno do worker | interno do worker | Mesmo tratamento de retry e dead letter (Proposta derivada de [09:42] Diego) |
@@ -642,7 +642,7 @@ Proposta (derivada de [09:09] Diego, [09:42] Diego e [09:08] Diego; pendente da 
 
 #### FDD-INT-01 `src/modules/orders/order.service.ts`
 
-Único ponto crítico de alteração: o `changeStatus` (transação das linhas 126 a 175) passa a chamar `publishWebhookEvent(tx, order, from, to)` logo após `tx.orderStatusHistory.create` e antes da releitura final, dentro do mesmo `prisma.$transaction` ([09:40] Bruno; [09:41] Bruno). O `create` não publica evento. A assinatura do serviço não muda.
+Único ponto crítico de alteração: o `changeStatus` (método nas linhas 126 a 179; `prisma.$transaction` nas linhas 131 a 178) passa a chamar `publishWebhookEvent(tx, order, from, to)` logo após `tx.orderStatusHistory.create` e antes da releitura final, dentro do mesmo `prisma.$transaction` ([09:40] Bruno; [09:41] Bruno). O `create` não publica evento. A assinatura do serviço não muda.
 
 #### FDD-INT-02 `src/modules/orders/order.status.ts`
 

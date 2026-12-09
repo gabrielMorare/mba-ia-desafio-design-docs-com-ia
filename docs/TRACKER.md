@@ -119,7 +119,7 @@ Itens marcados como hipótese ou proposta nos documentos mantêm a marca no resu
 | FDD-CONTRATO-08 | docs/FDD.md | Contrato público | POST {url do cliente} | TRANSCRICAO | [09:43] Diego; [09:44] Diego; [09:44] Sofia; [09:42] Diego; [09:22] Sofia; [09:23] Sofia; [09:25] Diego; [09:24] Larissa |
 | FDD-ERR-01 | docs/FDD.md | Erro previsto | WEBHOOK_NOT_FOUND: Webhook inexistente ou removido nas rotas por id (edição, remoção, deliveries, rotação) | TRANSCRICAO | [09:28] Bruno |
 | FDD-ERR-02 | docs/FDD.md | Erro previsto | WEBHOOK_INVALID_URL: URL do cadastro ou da edição que não usa https | TRANSCRICAO | [09:23] Sofia; [09:28] Bruno |
-| FDD-ERR-03 | docs/FDD.md | Erro previsto | WEBHOOK_SECRET_REQUIRED: Tentativa de ativar ou usar um endpoint que não tem secret vigente | TRANSCRICAO | [09:28] Bruno |
+| FDD-ERR-03 | docs/FDD.md | Erro previsto | WEBHOOK_SECRET_REQUIRED: reservado (citado na reunião), sem gatilho nesta fase | TRANSCRICAO | [09:28] Bruno |
 | FDD-ERR-04 | docs/FDD.md | Erro previsto | WEBHOOK_DEAD_LETTER_NOT_FOUND: Replay de entrada da dead letter inexistente | TRANSCRICAO | [09:35] Diego |
 | FDD-ERR-05 | docs/FDD.md | Erro previsto | WEBHOOK_DELIVERY_TIMEOUT: O endpoint do cliente não respondeu em 10 s | TRANSCRICAO | [09:42] Diego |
 | FDD-ERR-06 | docs/FDD.md | Erro previsto | WEBHOOK_DELIVERY_FAILED: Resposta fora de 2xx ou erro de rede ao chamar o endpoint | TRANSCRICAO | [09:42] Diego |
@@ -130,7 +130,7 @@ Itens marcados como hipótese ou proposta nos documentos mantêm a marca no resu
 | FDD-RES-04 | docs/FDD.md | Resiliência | Fallback: não há canal alternativo de aviso ao cliente; o aviso por e-mail ficou para a próxima fase, e o recurso de… | TRANSCRICAO | [09:37] Larissa; [09:43] Diego |
 | FDD-RES-05 | docs/FDD.md | Resiliência | Invariantes: (a) evento e mudança de status são atômicos; (b) o snapshot do payload não muda depois da inserção; (c) a… | TRANSCRICAO | [09:52] Larissa; [09:24] Diego; [09:12] Diego; [09:13] Larissa |
 | FDD-RES-06 | docs/FDD.md | Resiliência | Linha presa em processando: Hipótese: se o worker cair depois de marcar a linha como processando e antes de registrar o… | TRANSCRICAO | [09:11] Diego |
-| FDD-RES-07 | docs/FDD.md | Resiliência | Encerramento ordenado: o worker trata SIGINT e SIGTERM como src/server.ts: para de aceitar novos ciclos, deixa o lote… | TRANSCRICAO | [09:11] Diego |
+| FDD-RES-07 | docs/FDD.md | Resiliência | Encerramento ordenado: o worker trata SIGINT e SIGTERM como src/server.ts: para de aceitar novos ciclos, deixa o lote… | CODIGO | src/server.ts |
 | FDD-RES-08 | docs/FDD.md | Resiliência | Isolamento de processo: o worker roda fora da API, então reiniciar a API não perde o worker, e a lentidão do cliente… | TRANSCRICAO | [09:11] Diego; [09:04] Bruno |
 | FDD-OBS-01 | docs/FDD.md | Observabilidade | Hipótese: sem biblioteca de métricas hoje, os indicadores abaixo são obtidos inicialmente por contagem nas tabelas… | CODIGO | package.json |
 | FDD-OBS-02 | docs/FDD.md | Observabilidade | Hipótese: taxa de falha por endpoint, derivada de webhook_deliveries, para identificar cliente com problema de forma… | TRANSCRICAO | [09:37] Larissa |
@@ -140,7 +140,7 @@ Itens marcados como hipótese ou proposta nos documentos mantêm a marca no resu
 | FDD-OBS-06 | docs/FDD.md | Observabilidade | O eventId correlaciona a linha de log da API (webhook_outbox_enqueued, que carrega o requestId) com as linhas do… | CODIGO | src/middlewares/request-logger.middleware.ts |
 | FDD-OBS-07 | docs/FDD.md | Observabilidade | Hipótese: sem OpenTelemetry no projeto, o rastreamento é por correlação de logs: requestId na API e eventId entre API e… | CODIGO | package.json |
 | FDD-OBS-08 | docs/FDD.md | Observabilidade | Proposta: alertas operacionais, sem ferramenta definida, sobre a idade da linha pendente mais antiga acima de 10 s, entradas novas na dead letter e linhas presas em processando | TRANSCRICAO | [09:02] Marcos; [09:18] Diego; [09:11] Diego |
-| FDD-INT-01 | docs/FDD.md | Integração com o sistema existente | Reuso/alteração de src/modules/orders/order.service.ts: Único ponto crítico de alteração: o changeStatus (transação das… | CODIGO | src/modules/orders/order.service.ts |
+| FDD-INT-01 | docs/FDD.md | Integração com o sistema existente | Reuso/alteração de src/modules/orders/order.service.ts: Único ponto crítico de alteração: o changeStatus (método nas linhas 126 a 179; transação nas linhas 131 a 178) passa a chamar publishWebhookEvent… | CODIGO | src/modules/orders/order.service.ts |
 | FDD-INT-02 | docs/FDD.md | Integração com o sistema existente | Reuso/alteração de src/modules/orders/order.status.ts: Reutilizado sem alteração: canTransition já garante que só… | CODIGO | src/modules/orders/order.status.ts |
 | FDD-INT-03 | docs/FDD.md | Integração com o sistema existente | Reuso/alteração de src/shared/errors/http-errors.ts: Reutilizado: BadRequestError, UnprocessableEntityError e… | CODIGO | src/shared/errors/http-errors.ts |
 | FDD-INT-04 | docs/FDD.md | Integração com o sistema existente | Reuso/alteração de src/middlewares/error.middleware.ts: Sem alteração: serializa AppError com code, message e details,… | CODIGO | src/middlewares/error.middleware.ts |

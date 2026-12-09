@@ -20,15 +20,17 @@ O ponto central é não inventar nada. Cada requisito, decisão e restrição pr
 ## Workflow adotado
 
 1. **Planejamento** com `/esteira-planejar`: leitura do enunciado, da transcrição e do material do professor; entrevista com o autor; refinamento da história; spec, plan e contrato com critérios verificáveis. A esteira guarda esses arquivos numa pasta local de trabalho (`doc_projeto/`), ignorada pelo git e fora desta entrega.
-2. **Verificador primeiro (TDD documental)**: antes de qualquer documento, a wave 1 escreveu `scripts/check-design-docs.mjs` com fixtures de casos bons e ruins. Todo documento depois dele nasceu com o critério "o verificador sai 0".
+2. **Verificador primeiro (TDD documental)**: antes de qualquer documento, a wave 1 escreveu `scripts/check-design-docs.mjs` com fixtures de casos bons e ruins. As fixtures foram temporárias: serviram para validar o verificador e foram apagadas no fim da wave 1, por isso não estão no repositório. Todo documento depois dele nasceu com o critério "o verificador sai 0".
 3. **Documentos na ordem do enunciado**, uma wave por entrega, cada uma com um agente `esteira-dev` e um commit: wave 2 ADRs, wave 3 RFC, wave 4 FDD, wave 5 PRD, wave 6 TRACKER, wave 7 este README e a revisão cruzada. A wave 3 foi continuada pelo mesmo agente da wave 2, para reaproveitar o contexto dos ADRs; as demais usaram um agente novo.
 4. **Revisão cruzada** do pacote contra o checklist do enunciado, com correção pontual da redação onde dois documentos divergiam.
 5. **Ciclo de avaliação e revisão** pelos agentes `esteira-avaliador` e `esteira-revisor`: avaliação, revisão, correção dos achados e nova rodada de revisão e de avaliação final. Rodaram três avaliações, duas revisões e duas correções; a terceira avaliação, sobre o último commit da entrega, foi limpa, e só então a entrega foi aprovada (ver "Iterações e ajustes").
 6. **Correções pós-entrega**: depois da entrega, uma revisão independente contra os critérios do enunciado apontou ressalvas, corrigidas fora da esteira e conferidas pelo verificador completo.
 
-Docker ficou parado durante todo o trabalho, então `npm test` não faz parte das verificações; a integridade do código é provada por `git diff` contra `main` (sem mudanças em `src/`, `prisma/`, `tests/`).
+Docker ficou parado durante todo o trabalho, então `npm test` não faz parte das verificações; a integridade do código é provada por `git diff` contra `e7f6311` (último commit do repositório base), sem mudanças em `src/`, `prisma/`, `tests/`. As únicas mudanças fora de `docs/`, `scripts/` e `README.md` foram `.gitignore` (a linha `doc_projeto/`) e `CLAUDE.md`.
 
 ## Prompts customizados
+
+O único prompt digitado à mão pelo autor é o de abertura, abaixo. Os prompts de wave seguem o molde que o autor definiu na skill da esteira que ele criou (`/esteira-planejar` e `/esteira-executar`), com as seções Persona, Problema/Contexto, Objetivo, Referências, Resultado final, Critérios de aceite, Limites/guidelines, Formato de retorno e Pontos de parada; o orquestrador da esteira só preenche o contexto de cada wave.
 
 ### Prompt de abertura do autor
 
@@ -176,6 +178,8 @@ Nota: neste último bloco, só o trecho do prompt da wave 3 (já mostrado acima)
 
 ## Iterações e ajustes
 
+Ao todo foram 7 iterações de ajuste no planejamento e na escrita (abaixo), 3 ciclos de avaliação e revisão antes da entrega e uma passada de correções pós-entrega.
+
 ### Iteração 1: o web-fetch não leu o Notion
 
 O agente de web-fetch devolveu só a palavra "Notion", porque as páginas do curso são renderizadas por JavaScript. A ferramenta foi trocada pelo Claude in Chrome, que abriu as páginas, expandiu os toggles via JavaScript e extraiu o prompt de entrevista de PRD e o prompt de FDD. O primeiro `get_page_text` do FDD ainda veio truncado por blocos recolhidos, por isso foi preciso conferir a extração.
@@ -190,7 +194,7 @@ Em [09:17] Diego a reunião fala de 5 tentativas com intervalos de 1 minuto, 5 m
 
 ### Iteração 4: `LOG_LEVEL=silent` recusado no smoke da API
 
-Ao subir a API para um smoke test, a configuração `LOG_LEVEL=silent` foi rejeitada, porque `src/config/env.ts` só aceita fatal, error, warn, info, debug ou trace. Com `LOG_LEVEL=error`, `GET /health` respondeu 200 sem banco. Como o Docker ficou parado, `npm test` saiu das verificações e a prova de que o código não mudou passou a ser o `git diff` contra `main`.
+Ao subir a API para um smoke test, a configuração `LOG_LEVEL=silent` foi rejeitada, porque `src/config/env.ts` só aceita fatal, error, warn, info, debug ou trace. Com `LOG_LEVEL=error`, `GET /health` respondeu 200 sem banco. Como o Docker ficou parado, `npm test` saiu das verificações e a prova de que o código não mudou passou a ser o `git diff` contra `e7f6311` (último commit do repositório base).
 
 ### Iteração 5: a sonda de timestamps pegou um falante errado
 
@@ -224,7 +228,7 @@ Terceiro ciclo, com resultado real:
 
 Regra do fluxo: a entrega só é aprovada com a última avaliação limpa sobre o mesmo código avaliado.
 
-Depois da entrega: uma revisão independente contra os critérios do enunciado deu o veredito "cumpre com ressalvas" e motivou correções pós-entrega nos documentos (fontes atribuídas a falas que não as sustentavam, a ordem por pedido sem a ressalva das retentativas, probabilidades de risco divergentes entre PRD e FDD e esta narrativa dos ciclos). Essas correções foram feitas fora da esteira, sem novo ciclo de avaliação, e conferidas pelo verificador completo.
+Depois da entrega: uma revisão independente contra os critérios do enunciado deu o veredito "cumpre com ressalvas" e motivou correções pós-entrega nos documentos (fontes atribuídas a falas que não as sustentavam, a ordem por pedido sem a ressalva das retentativas, probabilidades de risco divergentes entre PRD e FDD e esta narrativa dos ciclos), além de ajustes pontuais de redação no FDD, no PRD e no TRACKER. Essas correções foram feitas fora da esteira, sem novo ciclo de avaliação, e conferidas pelo verificador completo.
 
 ## Como navegar a entrega
 
