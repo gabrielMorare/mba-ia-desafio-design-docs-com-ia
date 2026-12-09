@@ -35,7 +35,7 @@ Publicar o evento num broker externo após a mudança de status.
 
 Fonte: [09:07] Larissa; [09:07] Diego
 
-Descartada porque exigiria subir e operar mais infraestrutura, o que para um time pequeno foi tratado como excesso de engenharia. Também deixaria a gravação do evento fora da transação do banco.
+Descartada porque exigiria subir e operar mais infraestrutura, o que para um time pequeno foi tratado como excesso de engenharia. Além disso (análise do redator, não dito na reunião), publicar num broker externo deixaria a gravação do evento fora da transação do banco.
 
 ## Decisão
 

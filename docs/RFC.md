@@ -72,9 +72,11 @@ Fonte: [09:04] Bruno; [09:06] Diego
 
 ### RFC-ALT-02 Redis Streams ou fila externa
 
-**Trade-off que levou ao descarte:** ofereceria mais escala e desacoplamento, mas exigiria subir e operar infraestrutura nova, o que para um time pequeno foi considerado excesso de engenharia, e deixaria o evento fora da transação do banco.
+**Trade-off que levou ao descarte:** ofereceria mais escala e desacoplamento, mas exigiria subir e operar infraestrutura nova, o que para um time pequeno foi considerado excesso de engenharia.
 
 Fonte: [09:07] Larissa; [09:07] Diego
+
+Além disso (análise do redator, não dito na reunião), um broker externo deixaria a gravação do evento fora da transação do banco.
 
 ### RFC-ALT-03 Retry indefinido ou apenas 3 tentativas
 

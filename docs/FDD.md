@@ -519,7 +519,7 @@ Parâmetro de caminho: `id` (UUID da entrada da dead letter). O replay gera log 
   "deadLetterId": "f0e1d2c3-0000-4000-8000-00000000f001",
   "outboxId": "b1b2b3b4-0000-4000-8000-00000000b001",
   "eventId": "e7f8a9b0-0000-4000-8000-00000000e001",
-  "status": "pendente"
+  "status": "PENDING"
 }
 ```
 
