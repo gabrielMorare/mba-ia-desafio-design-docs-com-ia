@@ -30,7 +30,7 @@ Docker ficou parado durante todo o trabalho, então `npm test` não faz parte da
 
 ## Prompts customizados
 
-O único prompt digitado à mão pelo autor é o de abertura, abaixo. Os prompts de wave seguem o molde que o autor definiu na skill da esteira que ele criou (`/esteira-planejar` e `/esteira-executar`), com as seções Persona, Problema/Contexto, Objetivo, Referências, Resultado final, Critérios de aceite, Limites/guidelines, Formato de retorno e Pontos de parada; o orquestrador da esteira só preenche o contexto de cada wave.
+O único prompt digitado à mão pelo autor é o de abertura, abaixo. Os prompts de wave seguem o molde que o autor definiu na skill da esteira que ele criou (`/esteira-planejar` e `/esteira-executar`), com as seções Persona, Problema/Contexto, Objetivo, Referências, Resultado final, Critérios de aceite, Limites/guidelines, Formato de retorno e Pontos de parada; o orquestrador da esteira preenche cada seção do molde com o conteúdo da wave.
 
 ### Prompt de abertura do autor
 

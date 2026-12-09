@@ -27,7 +27,7 @@ A motivação de negócio é retenção. A Atlas ameaça migrar para um concorre
 
 Cenários principais (ilustrativos; a reunião não liga cada cenário a um cliente específico):
 
-1. Um cliente cadastra um endpoint e escolhe só os status SHIPPED e DELIVERED. Quando um pedido dela muda para um desses status, recebe a notificação em menos de 10 segundos ([09:33] Marcos; [09:02] Marcos).
+1. Um cliente cadastra um endpoint e escolhe só os status SHIPPED e DELIVERED. Quando um pedido dele muda para um desses status, recebe a notificação em menos de 10 segundos ([09:33] Marcos; [09:02] Marcos).
 2. O sistema de um cliente fica fora do ar por uma manutenção de duas horas. As retentativas cobrem a janela e a notificação é entregue quando ele volta ([09:16] Diego; [09:17] Diego).
 3. Um cliente suspeita que uma secret vazou. Ele pede uma nova pela API e migra seus sistemas dentro de 24 horas, com a antiga ainda válida ([09:21] Sofia).
 
@@ -199,7 +199,7 @@ Fonte: [09:23] Sofia; [09:24] Diego; [09:24] Larissa
 
 #### Escalabilidade e limitações conhecidas
 
-- **PRD-NFR-13** Um único worker; a ordem de entrega vale só por pedido, com um único worker e sem falhas, e é registrada como limitação conhecida ([09:12] Diego; [09:13] Larissa). Uma retentativa pode inverter a ordem de dois eventos do mesmo pedido (análise do redator; ver FDD-RISK-03 no FDD).
+- **PRD-NFR-13** Um único worker; a ordem de entrega vale só por pedido e sem falhas, e é registrada como limitação conhecida ([09:12] Diego; [09:13] Larissa). Uma retentativa pode inverter a ordem de dois eventos do mesmo pedido (análise do redator; ver FDD-RISK-03 no FDD).
 - **PRD-NFR-14** Payload de até 64 KB ([09:24] Larissa).
 
 #### Manutenibilidade e consistência

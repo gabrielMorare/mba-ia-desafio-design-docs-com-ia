@@ -44,7 +44,7 @@ Itens marcados como hipótese ou proposta nos documentos mantêm a marca no resu
 | PRD-NFR-10 | docs/PRD.md | Requisito não funcional | Entrega at-least-once, com identificador único por evento para deduplicação no cliente | TRANSCRICAO | [09:24] Diego; [09:25] Diego |
 | PRD-NFR-11 | docs/PRD.md | Requisito não funcional | Evento registrado de forma atômica com a mudança de status | TRANSCRICAO | [09:40] Bruno |
 | PRD-NFR-12 | docs/PRD.md | Requisito não funcional | O worker roda separado da API, para que o reinício da API não o derrube | TRANSCRICAO | [09:11] Diego |
-| PRD-NFR-13 | docs/PRD.md | Requisito não funcional | Um único worker; a ordem de entrega vale só por pedido, com um único worker e sem falhas (retentativa pode inverter, análise do redator), e é registrada como limitação conhecida | TRANSCRICAO | [09:12] Diego; [09:13] Larissa |
+| PRD-NFR-13 | docs/PRD.md | Requisito não funcional | Um único worker; a ordem de entrega vale só por pedido e sem falhas (retentativa pode inverter, análise do redator), e é registrada como limitação conhecida | TRANSCRICAO | [09:12] Diego; [09:13] Larissa |
 | PRD-NFR-14 | docs/PRD.md | Requisito não funcional | Payload de até 64 KB | TRANSCRICAO | [09:24] Larissa |
 | PRD-NFR-15 | docs/PRD.md | Requisito não funcional | Reuso dos padrões do projeto: módulo por domínio, classe de erro comum, Pino, middleware de erro, validação Zod e UUID… | TRANSCRICAO | [09:30] Larissa; [09:29] Bruno; [09:51] Larissa |
 | PRD-NFR-16 | docs/PRD.md | Requisito não funcional | Nenhuma infraestrutura nova, como fila externa | TRANSCRICAO | [09:07] Larissa; [09:07] Diego |
