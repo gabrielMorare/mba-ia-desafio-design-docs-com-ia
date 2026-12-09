@@ -6,7 +6,7 @@
 |---|---|
 | Autor | gabrielMorare |
 | Status | Em revisão |
-| Data | 2026-12-09 |
+| Data | 2026-12-09 (data da redação; a reunião de origem foi numa quinta-feira sem data de calendário na transcrição, e prazos como "fim de novembro" são os citados nela) |
 | Revisores | Larissa (Tech Lead), Marcos (Product Manager), Bruno (Engenheiro Pleno, time de Pedidos), Diego (Engenheiro Sênior, time de Plataforma), Sofia (Engenheira de Segurança) |
 
 ## Resumo executivo (TL;DR)

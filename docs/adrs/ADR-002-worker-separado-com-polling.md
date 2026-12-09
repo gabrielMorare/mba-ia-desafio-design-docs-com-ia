@@ -2,7 +2,7 @@
 
 ## Status
 
-Aceito em 2026-12-09. Decidido na reunião técnica em [09:10] Larissa ("Worker em polling, 2s"), com o processo separado definido em [09:11] Diego e a limitação de ordenação registrada em [09:13] Larissa.
+Aceito na reunião técnica de quinta-feira (a transcrição não registra a data do calendário; registrado em 2026-12-09, data da redação). Decidido em [09:10] Larissa ("Worker em polling, 2s"), com o processo separado definido em [09:11] Diego e a limitação de ordenação registrada em [09:13] Larissa.
 
 ## Contexto
 

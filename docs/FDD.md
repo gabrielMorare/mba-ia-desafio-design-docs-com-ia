@@ -1,7 +1,7 @@
 ### FDD: Sistema de Webhooks de Notificação de Pedidos
 
 - **Versão:** 1.0
-- **Data:** 2026-12-09
+- **Data:** 2026-12-09 (data da redação; a reunião de origem foi numa quinta-feira sem data de calendário na transcrição, e prazos como "fim de novembro" são os citados nela)
 - **Responsável:** gabrielMorare
 
 Este documento descreve como implementar a feature no código existente. A narrativa de negócio fica no PRD, a visão de arquitetura no [RFC](RFC.md) e cada decisão pontual nos [ADRs](adrs/README.md). Tudo que a reunião não fixou aparece marcado como `Proposta (derivada de ...)` ou `Hipótese:`, com a questão em aberto do RFC que ela concretiza.

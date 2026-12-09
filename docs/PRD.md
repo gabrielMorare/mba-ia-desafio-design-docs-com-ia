@@ -1,7 +1,7 @@
 ### PRD: OMS Sistema de Webhooks de Notificação de Pedidos
 
 - **Versão:** 1.0
-- **Data:** 2026-12-09
+- **Data:** 2026-12-09 (data da redação; a reunião de origem foi numa quinta-feira sem data de calendário na transcrição, e prazos como "fim de novembro" são os citados nela)
 - **Responsável:** gabrielMorare
 
 Este documento diz o que o produto entrega e por quê. A arquitetura está no [RFC](RFC.md), cada decisão pontual nos [ADRs](adrs/README.md) e o contrato técnico (rotas, JSON, erros) no [FDD](FDD.md). Tudo que a reunião não fixou aparece como `Proposta (derivada de ...)` ou `Hipótese:`.

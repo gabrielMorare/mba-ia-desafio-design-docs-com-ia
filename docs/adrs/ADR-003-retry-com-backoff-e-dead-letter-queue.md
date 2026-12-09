@@ -2,7 +2,7 @@
 
 ## Status
 
-Aceito em 2026-12-09. Decidido na reunião técnica em [09:17] Larissa ("Decidido: 5 tentativas, backoff 1m/5m/30m/2h/12h"), com a DLQ em tabela separada definida em [09:18] Diego e o resumo final em [09:48] Larissa.
+Aceito na reunião técnica de quinta-feira (a transcrição não registra a data do calendário; registrado em 2026-12-09, data da redação). Decidido em [09:17] Larissa ("Decidido: 5 tentativas, backoff 1m/5m/30m/2h/12h"), com a DLQ em tabela separada definida em [09:18] Diego e o resumo final em [09:48] Larissa.
 
 ## Contexto
 

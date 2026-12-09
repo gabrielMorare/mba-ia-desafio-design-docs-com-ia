@@ -2,7 +2,7 @@
 
 ## Status
 
-Aceito em 2026-12-09. Decidido na reunião técnica em [09:52] Bruno ("Beleza, snapshot. Decidido."), com o filtro na inserção acordado em [09:34] Bruno e [09:34] Diego.
+Aceito na reunião técnica de quinta-feira (a transcrição não registra a data do calendário; registrado em 2026-12-09, data da redação). Decidido em [09:52] Bruno ("Beleza, snapshot. Decidido."), com o filtro na inserção acordado em [09:34] Bruno e [09:34] Diego.
 
 ## Contexto
 
