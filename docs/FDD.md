@@ -36,13 +36,7 @@ A solução técnica é o padrão outbox no MySQL existente: o evento é gravado
 
 **Excluído**
 
-- Aviso ao cliente por e-mail após falhas: próxima fase ([09:37] Larissa).
-- Limitação da taxa de envio por cliente: observar e decidir depois ([09:39] Larissa).
-- Interface visual para o cliente: só endpoints ([09:40] Larissa).
-- Arquivamento das linhas entregues: fora do escopo da feature ([09:08] Diego).
-- Mais de um worker em paralelo e a ordenação global: limitação conhecida ([09:13] Larissa).
-- Entrega exactly-once: descartada em favor de at-least-once ([09:25] Diego).
-- Webhooks de entrada, enviados pelos clientes à plataforma ([09:02] Marcos).
+- Os itens fora de escopo estão em `docs/PRD.md` (PRD-OOS-01 a PRD-OOS-08).
 - Evento de criação de pedido: a reunião só tratou a mudança de status; o `create` de `src/modules/orders/order.service.ts` não publica evento.
 
 ### 4. Fluxos detalhados e diagramas

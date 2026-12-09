@@ -95,9 +95,14 @@ function parse(texto) {
   return { texto, linhas, cerca, headings };
 }
 
+// Memoizado: cada arquivo é lido e parseado uma única vez por execução.
+const cacheDocs = new Map();
 const lerDoc = (rel) => {
-  const t = lerArquivo(rel);
-  return t === null ? null : parse(t);
+  if (!cacheDocs.has(rel)) {
+    const t = lerArquivo(rel);
+    cacheDocs.set(rel, t === null ? null : parse(t));
+  }
+  return cacheDocs.get(rel);
 };
 
 // Primeira seção cujo heading contém a frase-chave (opcionalmente num nível).
@@ -215,11 +220,10 @@ function checkAdrs() {
 
   // 01: quantidade, nome e numeração sem lacuna
   {
-    const nums = validos.map((n) => Number(ADR_ARQ.exec(n)[1]));
     const problemas = [];
     if (invalidos.length) problemas.push(`nome fora do padrão ADR-NNN-titulo-em-kebab-case.md: ${resumo(invalidos)}`);
     if (validos.length < 5 || validos.length > 8) problemas.push(`${validos.length} ADRs válidos em docs/adrs (esperado 5 a 8)`);
-    if (!nums.every((n, i) => n === i + 1)) problemas.push('numeração não é 001..N sem lacuna');
+    if (!sequencial(validos.map((n) => ADR_ARQ.exec(n)[1]))) problemas.push('numeração não é 001..N sem lacuna');
     rep('DOC-ADR-01', problemas.length === 0, problemas.length ? problemas.join('; ') : `${validos.length} ADRs, numeração 001..${String(validos.length).padStart(3, '0')}`);
   }
 
@@ -520,8 +524,7 @@ function checkFdd() {
       }
       if (!/```mermaid/.test(sec.texto)) problemas.push('sem bloco mermaid');
       if (blocos(sec, /^FDD-FLX-\d{2}\b/, 4).length === 0) problemas.push('nenhum "#### FDD-FLX-NN"');
-      const criar = secao(doc, 'Arquivos a criar', 4);
-      if (!criar || criarDoFdd(doc).size === 0) problemas.push('sem tabela "Arquivos a criar" com caminhos "(a criar)"');
+      if (!secao(doc, 'Arquivos a criar', 4) || criarDoFdd(doc).size === 0) problemas.push('sem tabela "Arquivos a criar" com caminhos "(a criar)"');
     }
     rep('DOC-FDD-06', problemas.length === 0, problemas.length ? resumo(problemas, 6) : 'outbox, worker, retry, DLQ, mermaid e tabela de arquivos a criar');
   }
@@ -738,8 +741,8 @@ function checkReadme() {
     const ferr = secao(doc, 'Ferramentas de IA utilizadas', 2);
     if (!ferr || ferr.texto.trim() === '') problemas.push('seção de ferramentas vazia');
     const prompts = secao(doc, 'Prompts customizados', 2);
-    const cercas = prompts ? doc.linhas.slice(prompts.ini, prompts.fim).filter((l) => /^\s*```/.test(l)).length / 2 : 0;
-    if (Math.floor(cercas) < 2) problemas.push(`${Math.floor(cercas)} blocos de código em Prompts customizados (mínimo 2)`);
+    const cercas = Math.floor(prompts ? doc.linhas.slice(prompts.ini, prompts.fim).filter((l) => /^\s*```/.test(l)).length / 2 : 0);
+    if (cercas < 2) problemas.push(`${cercas} blocos de código em Prompts customizados (mínimo 2)`);
     const iter = blocos(secao(doc, 'Iterações e ajustes', 2), /^Itera[çc][ãa]o\s+\d+\s*:/i, 3);
     if (iter.length < 2) problemas.push(`${iter.length} iterações "### Iteração N: título" (mínimo 2)`);
     if (/[A-Za-z]:[\\/](?:Users|git|dev)|\/Users\/|\/home\/|\\Users\\/.test(doc.texto)) problemas.push('contém caminho absoluto local');
@@ -764,7 +767,7 @@ function checkIntegridade() {
     const autorizados = fdd ? criarDoFdd(fdd) : new Set();
     const problemas = [];
     for (const f of arquivos) {
-      const linhas = (lerArquivo(f) ?? '').split(/\r?\n/);
+      const linhas = lerDoc(f)?.linhas ?? [];
       linhas.forEach((l, i) => {
         for (const p of caminhosDe(l)) {
           if (existe(p)) continue;
@@ -794,7 +797,7 @@ function checkIntegridade() {
   {
     const { validos } = carregarAdrs();
     const fontes = ['docs/PRD.md', 'docs/FDD.md', ...validos.map((n) => `docs/adrs/${n}`)];
-    const t = fontes.map((f) => lerArquivo(f) ?? '').join('\n');
+    const t = fontes.map((f) => lerDoc(f)?.texto ?? '').join('\n');
     const valores = [
       ['polling 2 s', /\b2\s?(?:s|segundos?)\b/i], ['timeout 10 s', /\b10\s?(?:s|segundos?)\b/i], ['64 KB', /\b64\s?KB\b/i], ['24 h', /\b24\s?(?:h|horas)\b/i],
       ['backoff 1m/5m/30m/2h/12h', /1\s?m[\s/,→>-]+5\s?m[\s/,→>-]+30\s?m[\s/,→>-]+2\s?h[\s/,→>-]+12\s?h/i], ['HMAC-SHA256', /HMAC-SHA256/i],
@@ -820,7 +823,7 @@ function checkIntegridade() {
   {
     const problemas = [];
     for (const f of arquivos.filter((a) => a.startsWith('docs/'))) {
-      const c = citacoes(lerArquivo(f) ?? '');
+      const c = citacoes(lerDoc(f)?.texto ?? '');
       for (const k of new Set(c.falsas)) problemas.push(`${f} ${k}`);
     }
     rep('DOC-INT-05', problemas.length === 0, problemas.length ? `falas inexistentes: ${resumo(problemas, 5)}` : 'todos os [hh:mm] Nome de docs/ existem na transcrição');
