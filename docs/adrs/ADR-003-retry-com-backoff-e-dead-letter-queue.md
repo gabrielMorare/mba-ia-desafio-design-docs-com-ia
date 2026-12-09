@@ -45,7 +45,7 @@ Descartada porque uma tabela separada deixa a leitura da outbox principal mais l
 
 ## Decisão
 
-Cada evento tem um envio inicial e, em caso de falha, até 5 retentativas com backoff exponencial nos intervalos de 1 minuto, 5 minutos, 30 minutos, 2 horas e 12 horas ([09:17] Diego). Esgotadas as retentativas, o evento sai da outbox e vai para uma tabela de dead letter separada, que guarda o payload, o motivo da falha e o horário ([09:18] Diego). O reprocessamento é manual, por um endpoint administrativo que recoloca o evento na outbox como pendente ([09:18] Diego; [09:19] Larissa).
+Cada evento tem um envio inicial e, em caso de falha, até 5 retentativas com backoff exponencial nos intervalos de 1 minuto, 5 minutos, 30 minutos, 2 horas e 12 horas ([09:17] Diego). Esgotadas as retentativas, o evento é copiado para uma tabela de dead letter separada, que guarda o payload, o motivo da falha e o horário ([09:18] Diego); a linha da outbox fica com o status `falhou`, como histórico, e deixa de ser lida pelo polling do worker. O reprocessamento é manual, por um endpoint administrativo que recoloca o evento na outbox como pendente ([09:18] Diego; [09:19] Larissa).
 
 Interpretação registrada: a reunião fala em "5 tentativas" em [09:17] Diego e em [09:48] Larissa, mas os cinco intervalos listados só fazem sentido se houver um envio inicial seguido de 5 retentativas. Essa leitura soma cerca de 14,6 horas entre o primeiro envio e a última retentativa, coerente com o "quase 15 horas" dito por Diego em [09:17] Diego. A ambiguidade não foi esclarecida na reunião e permanece como questão em aberto.
 
